@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b51f2b">
+  <title>号码乐园｜彩票选号演示</title>
+  <style>
+    :root{--red:#c62836;--red2:#a71928;--blue:#2366bd;--ink:#202431;--muted:#6d7280;--bg:#f4f5f8;--line:#e7e8ed;--gold:#ffdf8a}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+    header{background:linear-gradient(120deg,var(--red2),#d94343);color:#fff;padding:22px max(18px,calc((100% - 1120px)/2));}
+    .brand{font-size:23px;font-weight:800;letter-spacing:.5px}.sub{opacity:.88;font-size:13px;margin-top:3px}
+    main{max-width:1120px;margin:22px auto;padding:0 16px 48px}.notice{background:#fff7e6;border:1px solid #f1d89c;color:#795b1a;padding:12px 15px;border-radius:12px;font-size:13px;margin-bottom:18px}
+    .tabs{display:flex;gap:10px;margin-bottom:16px}.tab{border:0;border-radius:10px;padding:11px 20px;background:#e8e9ee;color:#4b5060;font-weight:700;cursor:pointer}.tab.active{background:var(--red);color:white}
+    .layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 18px #1a20300a}
+    h2{font-size:19px;margin:0 0 5px}.hint{color:var(--muted);font-size:13px;margin-bottom:17px}
+    .ball-section{margin:17px 0}.ball-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:750}.dot{width:9px;height:9px;border-radius:50%;display:inline-block}.dot.red{background:var(--red)}.dot.blue{background:var(--blue)}
+    .balls{display:grid;grid-template-columns:repeat(11,minmax(28px,1fr));gap:7px}
+    .ball{border:1px solid #e3e5eb;background:#fff;border-radius:50%;aspect-ratio:1;min-width:0;padding:0;font-size:13px;font-weight:700;cursor:pointer;transition:.12s}
+    .ball.red.selected{background:var(--red);border-color:var(--red);color:#fff}.ball.blue.selected{background:var(--blue);border-color:var(--blue);color:#fff}
+    .ball:focus-visible,button:focus-visible{outline:3px solid #ffca65;outline-offset:2px}
+    .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.btn{border:0;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer}.primary{background:var(--red);color:#fff}.secondary{background:#f0f1f5;color:#424756}.bluebtn{background:var(--blue);color:#fff}.danger{background:#fff0f1;color:#b11d2a}
+    .selection{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;color:var(--muted);font-size:13px}.pill{border-radius:20px;padding:4px 9px;background:#f4f4f6;color:#4b5060}
+    .ticket{border:1px solid var(--line);border-radius:11px;padding:12px;margin:10px 0}.ticket-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-bottom:7px}.ticket-balls{display:flex;gap:5px;flex-wrap:wrap}.mini{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#fff0f1;color:var(--red);font-weight:800;font-size:12px}.mini.b{background:#edf4ff;color:var(--blue)}
+    .empty{color:#969ba6;text-align:center;padding:24px 8px;font-size:13px}.summary{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);margin-top:12px;font-weight:750}
+    .history{margin-top:18px}.history-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.history-item:last-child{border:0}.tag{font-size:11px;background:#f1f2f6;border-radius:5px;padding:2px 6px;margin-left:5px;color:#666}
+    footer{text-align:center;color:#8a8f9b;font-size:12px;padding:20px}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}.balls{grid-template-columns:repeat(7,minmax(28px,1fr))}.panel{padding:16px}main{margin-top:14px}}
+  </style>
+</head>
+<body>
+<header><div class="brand">号码乐园</div><div class="sub">轻量选号 · 号码记录 · 仅供演示</div></header>
+<main>
+  <div class="notice">演示版本：本页面不销售彩票、不收款、不连接官方开奖系统。提交仅保存为本机浏览器中的模拟记录；开奖结果为随机演示，不能用于兑奖。</div>
+  <div class="tabs">
+    <button class="tab active" data-game="ssq">双色球</button>
+    <button class="tab" data-game="dlt">大乐透</button>
+  </div>
+  <div class="layout">
+    <section class="panel">
+      <h2 id="gameTitle">双色球选号</h2>
+      <div class="hint" id="gameHint">选择 6 个红球（01–33）和 1 个蓝球（01–16）</div>
+      <div class="ball-section"><div class="ball-head"><i class="dot red"></i><span id="frontLabel">红球 · 选 6 个</span></div><div class="balls" id="frontBalls"></div></div>
+      <div class="ball-section"><div class="ball-head"><i class="dot blue"></i><span id="backLabel">蓝球 · 选 1 个</span></div><div class="balls" id="backBalls"></div></div>
+      <div class="selection"><span>当前选择：</span><span class="pill" id="frontCount">红球 0/6</span><span class="pill" id="backCount">蓝球 0/1</span></div>
+      <div class="actions">
+        <button class="btn secondary" id="randomBtn">机选一注</button>
+        <button class="btn secondary" id="clearBtn">清空号码</button>
+        <button class="btn primary" id="addBtn">加入号码篮</button>
+      </div>
+    </section>
+    <aside class="panel">
+      <h2>我的号码篮</h2><div class="hint">选好号码后加入号码篮，可继续选择多注。</div>
+      <div id="ticketList"><div class="empty">暂时还没有号码，请先选号。</div></div>
+      <div class="summary"><span>模拟提交注数</span><strong id="ticketCount">0 注</strong></div>
+      <div class="actions">
+        <button class="btn primary" id="submitBtn" style="flex:1">模拟提交</button>
+        <button class="btn danger" id="clearTicketsBtn">清空号码篮</button>
+      </div>
+      <div class="history">
+        <h2 style="font-size:16px">本机模拟记录</h2>
+        <div id="historyList"><div class="empty">还没有提交记录。</div></div>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer>号码乐园 · 静态网页演示版 · 数据仅保存在当前浏览器</footer>
+<script>
+(() => {
+  const games = {
+    ssq:{name:'双色球',frontName:'红球',backName:'蓝球',frontMax:33,frontPick:6,backMax:16,backPick:1},
+    dlt:{name:'大乐透',frontName:'前区',backName:'后区',frontMax:35,frontPick:5,backMax:12,backPick:2}
+  };
+  let game='ssq', front=[], back=[], tickets=[];
+  const $=id=>document.getElementById(id);
+  const pad=n=>String(n).padStart(2,'0');
+  const sorted=a=>[...a].sort((x,y)=>x-y);
+  function sample(max,count){const a=Array.from({length:max},(_,i)=>i+1);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return sorted(a.slice(0,count));}
+  function renderBalls(){
+    const g=games[game];
+    $('gameTitle').textContent=g.name+'选号';
+    $('gameHint').textContent=`选择 ${g.frontPick} 个${g.frontName}（01–${pad(g.frontMax)}）和 ${g.backPick} 个${g.backName}（01–${pad(g.backMax)}）`;
+    $('frontLabel').textContent=`${g.frontName} · 选 ${g.frontPick} 个`;
+    $('backLabel').textContent=`${g.backName} · 选 ${g.backPick} 个`;
+    makeBalls('frontBalls',g.frontMax,front,'red',g.frontPick);
+    makeBalls('backBalls',g.backMax,back,'blue',g.backPick);
+    $('frontCount').textContent=`${g.frontName} ${front.length}/${g.frontPick}`;
+    $('backCount').textContent=`${g.backName} ${back.length}/${g.backPick}`;
+  }
+  function makeBalls(id,max,chosen,color,limit){
+    const root=$(id);root.innerHTML='';
+    for(let n=1;n<=max;n++){
+      const b=document.createElement('button');b.className=`ball ${color}${chosen.includes(n)?' selected':''}`;b.textContent=pad(n);b.type='button';b.setAttribute('aria-pressed',chosen.includes(n));
+      b.addEventListener('click',()=>{const arr=id==='frontBalls'?front:back;const i=arr.indexOf(n);if(i>=0)arr.splice(i,1);else if(arr.length<limit)arr.push(n);else return;renderBalls();});
+      root.appendChild(b);
+    }
+  }
+  function resetPick(){front=[];back=[];renderBalls();}
+  function makeTicketMarkup(t){
+    return `<div class="ticket"><div class="ticket-top"><span>${games[t.game].name}</span><span>${t.created}</span></div><div class="ticket-balls">${t.front.map(n=>`<span class="mini">${pad(n)}</span>`).join('')} ${t.back.map(n=>`<span class="mini b">${pad(n)}</span>`).join('')}</div></div>`;
+  }
+  function renderTickets(){
+    $('ticketList').innerHTML=tickets.length?tickets.map(makeTicketMarkup).join(''):'<div class="empty">暂时还没有号码，请先选号。</div>';
+    $('ticketCount').textContent=`${tickets.length} 注`;
+  }
+  function renderHistory(){
+    let h=[];try{h=JSON.parse(localStorage.getItem('numberGardenHistory')||'[]')}catch(e){}
+    $('historyList').innerHTML=h.length?h.slice(0,8).map(x=>`<div class="history-item"><strong>${x.game}</strong><span class="tag">${x.count} 注</span><br><span style="color:#858a96">${x.time}</span> · ${x.id}</div>`).join(''):'<div class="empty">还没有提交记录。</div>';
+  }
+  document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+    game=btn.dataset.game;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));resetPick();
+  }));
+  $('randomBtn').addEventListener('click',()=>{const g=games[game];front=sample(g.frontMax,g.frontPick);back=sample(g.backMax,g.backPick);renderBalls();});
+  $('clearBtn').addEventListener('click',resetPick);
+  $('addBtn').addEventListener('click',()=>{
+    const g=games[game];if(front.length!==g.frontPick||back.length!==g.backPick){alert(`请完整选择${g.frontPick}个${g.frontName}和${g.backPick}个${g.backName}。`);return;}
+    tickets.push({game,front:sorted(front),back:sorted(back),created:new Date().toLocaleString('zh-CN')});renderTickets();resetPick();
+  });
+  $('clearTicketsBtn').addEventListener('click',()=>{if(!tickets.length)return;if(confirm('确定清空号码篮？')){tickets=[];renderTickets();}});
+  $('submitBtn').addEventListener('click',()=>{
+    if(!tickets.length){alert('号码篮为空，请先添加号码。');return;}
+    const h=JSON.parse(localStorage.getItem('numberGardenHistory')||'[]');
+    const record={id:'DEMO-'+Date.now().toString().slice(-8),game:tickets.length===1?games[tickets[0].game].name:'多玩法',count:tickets.length,time:new Date().toLocaleString('zh-CN')};
+    h.unshift(record);localStorage.setItem('numberGardenHistory',JSON.stringify(h.slice(0,30)));
+    alert(`模拟提交成功！\n记录编号：${record.id}\n共 ${tickets.length} 注。\n\n这不是实际彩票订单，不涉及付款或兑奖。`);
+    tickets=[];renderTickets();renderHistory();
+  });
+  renderBalls();renderTickets();renderHistory();
+})();
+</script>
+</body>
+</html>
